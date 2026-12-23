@@ -1,5 +1,6 @@
 import streamlit as st
 from datetime import date
+from tariffs import PROTECTED_RATES, UNPROTECTED_RATES
 
 st.title("⚡ Bijli Bill Guard")
 
@@ -50,3 +51,30 @@ if current_reading >= previous_reading:
 
     else:
         st.info("Your estimated billing cycle has ended.")
+
+consumer_type = st.selectbox(
+    "Consumer Category",
+    ["Protected", "Unprotected"],
+    index=None,
+    placeholder="Select your category",
+    help="Check your electricity bill for your consumer category."
+)
+
+if consumer_type and current_reading >= previous_reading:
+
+    if consumer_type == "Protected" and units_used <= 200:
+        if units_used <= 100:
+            charges = units_used * PROTECTED_RATES[100]
+        else:
+            charges = (
+                100 * PROTECTED_RATES[100]
+                + (units_used - 100) * PROTECTED_RATES[200]
+            )
+    else:
+        for limit, rate in UNPROTECTED_RATES.items():
+            if units_used <= limit:
+                charges = units_used * rate
+                break
+
+    st.metric("Estimated Energy Charges", f"Rs. {charges:,.2f}")
+    st.caption("Excludes taxes, fixed charges and adjustments.")
