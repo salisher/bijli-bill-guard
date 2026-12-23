@@ -29,18 +29,33 @@ class TestGuard(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         today = datetime.now(timezone(timedelta(hours=5))).date()
         app = AppTest.from_file("app.py", default_timeout=25).run()
-        app.number_input[0].set_value(12500)
-        app.number_input[1].set_value(12650)
+        app.toggle[0].set_value(False).run()
+        app.number_input(key="prevFalse").set_value(12500)
+        app.number_input(key="nowFalse").set_value(12650)
         app.date_input[0].set_value(today - timedelta(days=10))
         app.date_input[1].set_value(today + timedelta(days=20))
         app.run()
         app.selectbox[0].select("Protected")
-        app.number_input[3].set_value(2.0)
+        app.number_input(key="loadFalse").set_value(2.0)
         app.radio[0].set_value("Winter")
         app.multiselect[0].set_value(["Ceiling fan", "Room heater", "LED bulb"])
         app.run()
         self.assertFalse(app.exception)
-        self.assertEqual(app.metric[3].value, "2.50 kWh")
-        self.assertEqual(app.metric[6].value, "Rs 18,527.50")
+        self.assertEqual(app.session_state["context"]["daily_allowance_kwh"], 2.5)
+        self.assertEqual(app.session_state["context"]["total"], 18527.50)
         self.assertEqual(len(app.table[0].value), 2)
 
+    def test_chat(self):
+        from unittest.mock import patch
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file("app.py", default_timeout=25).run()
+        with patch("assistant_api.answer", return_value="8 kWh") as mock:
+            app.chat_input[0].set_value("What is my budget?").run()
+            self.assertEqual(mock.call_args.args[2]["daily_allowance_kwh"], 8)
+            self.assertEqual(len(app.session_state["history"]), 2)
+        app.toggle[0].set_value(False).run()
+        self.assertFalse(app.session_state["history"])
+        with patch("assistant_api.answer", side_effect=TimeoutError):
+            app.chat_input[0].set_value("What is a unit?").run()
+            self.assertTrue(app.warning)
+            self.assertFalse(app.exception)
