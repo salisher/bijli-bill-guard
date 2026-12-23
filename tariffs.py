@@ -16,3 +16,7 @@ UNPROTECTED_RATES = {
     700: 41.85,
     float("inf"): 47.20
 }
+PROTECTED_FIXED = {100: 200, 200: 300}
+UNPROTECTED_FIXED = {
+    100: 275, 200: 300, 300: 350, 400: 400, 500: 500, float("inf"): 675
+}
