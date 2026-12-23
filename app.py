@@ -22,3 +22,31 @@ if days_passed > 0 and current_reading >= previous_reading:
     st.metric("Average Daily Usage", f"{daily_average:.2f} kWh")
 elif days_passed == 0:
     st.info("Select a previous reading date before today.")
+
+if days_passed > 0 and current_reading >= previous_reading:
+    forecast = daily_average * 30
+
+    st.metric("Forecasted Consumption", f"{forecast:.2f} kWh")
+
+    if forecast > unit_limit:
+        excess = forecast - unit_limit
+        st.warning(f"⚠️ You may exceed your limit by {excess:.2f} units.")
+    else:
+        st.success("✅ You are on track to stay within your limit.")
+
+if current_reading >= previous_reading:
+    days_remaining = 30 - days_passed
+    units_remaining = unit_limit - units_used
+
+    if units_remaining <= 0:
+        st.error("⚠️ You have reached or exceeded your unit limit.")
+
+    elif days_remaining > 0:
+        daily_allowance = units_remaining / days_remaining
+
+        st.metric("Days Remaining", days_remaining)
+        st.metric("Units Remaining", f"{units_remaining} kWh")
+        st.metric("Daily Usage Allowance", f"{daily_allowance:.2f} kWh")
+
+    else:
+        st.info("Your estimated billing cycle has ended.")
