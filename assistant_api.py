@@ -8,6 +8,15 @@ HOSTED = "https://api.openai.com/v1/chat/completions"
 
 
 def answer(question, history, summary, key="", model=""):
+    q = question.lower()
+    prefix = "Sample data: " if summary.get("demo") else ""
+
+    if "bill" in q and "daily budget" in q:
+        if "total" in summary and "daily_allowance_kwh" in summary:
+            return (
+                f"{prefix}Estimated bill: Rs {summary['total']:,.2f}\n"
+                f"Daily budget: {summary['daily_allowance_kwh']:.2f} kWh/day"
+            )
     rules = """You are Bijli, a concise household electricity guide for Islamabad.
 Answer only electricity and bill questions. Match English, Urdu or Roman Urdu.
 Answer in up to 80 words. Never ask for identifiers. Do not give wiring or repair
@@ -20,6 +29,16 @@ Each table maps upper unit bound to rate. Protected first 100 units get first ra
 next 100 second rate. Above 200 use unprotected rate on all units.
 Fixed charge = applicable monthly rate times sanctioned kW.
 Use only the CURRENT snapshot for personal numbers. If demo, say sample data.
+STRICT RULES:
+- Money is always expressed in Rs.
+- Electricity consumption is always expressed in kWh.
+- Daily allowance and daily average are expressed in kWh/day.
+- Forecast means total predicted consumption for the entire billing cycle.
+- Never confuse remaining units with forecasted consumption.
+- Never calculate or change supplied numerical results.
+- Clearly distinguish estimated bills from actual bills.
+- If the user is within their target, acknowledge it.
+- Never recommend unnecessary consumption reductions.
 """
     tables = dict(protected=PROTECTED_RATES, unprotected=UNPROTECTED_RATES,
                   fixed_protected=PROTECTED_FIXED, fixed_unprotected=UNPROTECTED_FIXED)

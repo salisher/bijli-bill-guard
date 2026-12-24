@@ -4,6 +4,17 @@ from calculator import estimate, usage, plan
 
 
 class TestGuard(unittest.TestCase):
+    def test_ai_accuracy(self):
+        from assistant_api import answer
+
+        result = answer(
+            "What is my bill and daily budget?",
+            [],
+            {"total": 2694.80, "daily_allowance_kwh": 8}
+        )
+
+        self.assertIn("Rs 2,694.80", result)
+        self.assertIn("8.00 kWh/day", result)
     def test_forecast(self):
         self.assertEqual(usage(12500, 12650, 10, 20, 200), (150, 15, 450, 2.5))
         self.assertEqual(usage(0, 201, 30, 0, 200)[2:], (201, 0))
