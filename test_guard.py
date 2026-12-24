@@ -70,3 +70,15 @@ class TestGuard(unittest.TestCase):
             app.chat_input[0].set_value("What is a unit?").run()
             self.assertTrue(app.warning)
             self.assertFalse(app.exception)
+
+    def test_roman_urdu(self):
+        from assistant_api import answer
+
+        result = answer(
+            "Mera bill kitna hai aur roz kitne units use kar sakta hun?",
+            [],
+            {"total": 2694.80, "daily_allowance_kwh": 8}
+        )
+
+        self.assertIn("Rs 2,694.80", result)
+        self.assertIn("8.00 kWh/day", result)

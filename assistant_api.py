@@ -11,7 +11,16 @@ def answer(question, history, summary, key="", model=""):
     q = question.lower()
     prefix = "Sample data: " if summary.get("demo") else ""
 
-    if "bill" in q and "daily budget" in q:
+    bill_terms = ["bill", "bil kitna", "estimated cost"]
+    budget_terms = [
+        "daily budget", "daily allowance", "units per day",
+        "roz kitne unit", "rozana kitne unit",
+        "daily kitne unit", "roz kitni bijli"
+    ]
+
+    if any(term in q for term in bill_terms) and any(
+        term in q for term in budget_terms
+    ):
         if "total" in summary and "daily_allowance_kwh" in summary:
             return (
                 f"{prefix}Estimated bill: Rs {summary['total']:,.2f}\n"
